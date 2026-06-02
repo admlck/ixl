@@ -9,12 +9,30 @@
 
 #pragma once
 
-#include <errno.h>
+/*****************************************************************************
+ *                                                                           *
+ *                           include statements                              *
+ *                                                                           *
+ *****************************************************************************/
+
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
-#ifndef IXL_NDEBUG
+#include <l4/bid_config.h>                  // Kconfig options selected
+
+/*****************************************************************************
+ *                                                                           *
+ *                     global definitions and macros                         *
+ *                                                                           *
+ *****************************************************************************/
+
+
+/**
+ * Macros for logging.
+ */
+#ifndef CONFIG_IXL_NDEBUG
 
 #define ixl_debug(fmt, ...) do {\
     fprintf(stderr, "[DEBUG] %s:%d %s(): " fmt "\n", __FILE__, __LINE__, __func__, ##__VA_ARGS__);\

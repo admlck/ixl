@@ -1,8 +1,6 @@
 PKGDIR ?= ../..
 L4DIR  ?= $(PKGDIR)/../..
 
-DEFINES-$(CONFIG_IXL_NDEBUG) += -DIXL_NDEBUG
-
 DEFINES += -D_DEFAULT_SOURCE
 
 REQUIRES_LIBS = libpthread libio-vbus libc_support_misc libstdc++
