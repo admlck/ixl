@@ -81,7 +81,7 @@ uint32_t Ixl::Mempool_chunk::pkt_buf_alloc_batch(struct pkt_buf *bufs[],
 
         // Bail out if free pkt_buf queue is empty
         if (entry_id == UINT32_MAX)
-            break;
+            return i;
 
         bufs[i] = (struct pkt_buf *) (((uint8_t *) base_addr) + entry_id * buf_size);
     }
