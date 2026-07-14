@@ -81,7 +81,7 @@ uint32_t Ixl::Mempool_chunk::pkt_buf_alloc_batch(struct pkt_buf *bufs[],
 
         // Bail out if free pkt_buf queue is empty
         if (entry_id == UINT32_MAX)
-            break;
+            return i;
 
         bufs[i] = (struct pkt_buf *) (((uint8_t *) base_addr) + entry_id * buf_size);
     }
@@ -104,14 +104,14 @@ void Ixl::pkt_buf_free(struct pkt_buf *buf) {
         old_tail   = chunk->queue_tail.load();
     }
 
-    chunk->queue_tail.compare_exchange_weak(old_tail, buf->mempool_idx);
+    chunk->queue_tail.compare_exchange_strong(old_tail, buf->mempool_idx);
 
     // Try to update head if list might have been empty. There may be false
     // positives for entering this branch e.g. on a newly initialized list.
     // In such cases however, no changes to the queue head should be done...
     if (list_empty) {
         invalid = UINT32_MAX;
-        chunk->queue_head.compare_exchange_weak(invalid, buf->mempool_idx);
+        chunk->queue_head.compare_exchange_strong(invalid, buf->mempool_idx);
     }
 }
 
@@ -179,7 +179,7 @@ uint32_t Ixl::Mempool::pkt_buf_alloc_batch(struct pkt_buf *bufs[],
         // Try to advanced the chunk pointer by one (cmpxchg needed since
         // multiple threads may increment in parallel and we only want to
         // increment once)
-        cur_chunk.compare_exchange_weak(idx, (idx + 1) % chunk_cnt);
+        cur_chunk.compare_exchange_strong(idx, (idx + 1) % chunk_cnt);
     }
 
     return pkts_allocated;
@@ -211,7 +211,7 @@ struct pkt_buf *Ixl::Mempool::pkt_buf_alloc(void) {
         // Try to advanced the chunk pointer by one (cmpxchg needed since
         // multiple threads may increment in parallel and we only want to
         // increment once)
-        cur_chunk.compare_exchange_weak(idx, (idx + 1) % chunk_cnt);
+        cur_chunk.compare_exchange_strong(idx, (idx + 1) % chunk_cnt);
     }
 
     return buf;
