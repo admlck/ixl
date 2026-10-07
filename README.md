@@ -57,7 +57,12 @@ via an Ixl device, along with some metadata handled by the driver.
 
 Binding the Ixl driver to a device is done by calling the function
 `ixl_init`. As first parameter, this function takes a capability to a virtual
-bus (refer to the L4Re documentation for details). Upon success, `ixl_init`
+device bus. The `dev_idx` parameter of `ixl_init` describes the index at which
+the device that is to be managed by the driver is found on this virtual bus.
+For more information about virtual buses and device handling in L4Re, please
+refer to the [official documentation](https://l4re.org/doc/io.html).
+
+Upon success, `ixl_init`
 returns an `Ixl_device` object, i.e., a handle to a fully initialized network
 device. During initialization, the driver library automatically chooses the
 correct driver to use with the device identified on the virtual bus, returning
@@ -66,9 +71,6 @@ a `Dev_cfg` object that describes the extended configuration of the device.
 Currently, the extended config allows for setting the number of receive and
 send queues to allocate with the device, as well as the interrupt mode that
 the driver should use (see below).
-
-> Note: If multiple devices are present on the virtual bus passed to `ixl_init`,
-> the driver always binds to the first device found.
 
 As part of the initialization process, the driver resets and reconfigures the
 network device. There currently is no dedicated function for graceful device
@@ -147,6 +149,24 @@ has to create separate memory pools, which have to be associated with the
 `Ixl_device` via that the respective packets shall be send. For optimal
 performance, it is recommended to create one send memory pool per send queue of
 the device.
+
+### Threading Model
+
+For devices that expose multiple send and receive queues, IXL enables parallel
+serving of these. Typically, a single thread would take care of one RX /TX
+queue pair. Note that IXL does **not** synchronize access to hardware resources
+like device registers. This implies that two threads working on the same device
+queue need some form of external synchronization.
+
+Whether a specific device driver fully supports parallel queue handling depends
+on its implemented feature set however. For most devices, at least the support
+of features like RSS is required. Currently, the IXL drivers lack advanced
+features for leveraging fully parallelized handling of network devices.
+
+> Note: When using the driver with multiple threads in parallel, make sure that
+> these threads all have the same scheduler priority. Running the driver with
+> multiple threads of different scheduling priority is currently not supported
+> and will lead to undefined behavior.
 
 ### Interrupt Handling
 
