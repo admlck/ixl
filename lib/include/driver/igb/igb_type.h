@@ -156,6 +156,7 @@ struct igb_tx_desc {
 #define IGB_RCTL_MPE      0x00000010    /* Multicast promiscuous mode enable*/
 #define IGB_RCTL_BAM      0x00008000    /* Broadcast enable                 */
 #define IGB_RCTL_VFE      0x00040000    /* VLAN fitler enable               */
+#define IGB_RCTL_SECRC    0x04000000    /* Strip Ethernet CRC               */
 
 // Igb receive descriptor control register
 #define IGB_RXDCTL_EN     0x02000000    /* Receive queue enable             */

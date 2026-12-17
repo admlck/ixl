@@ -319,8 +319,11 @@ void Igb_device::init_rx(void) {
     set_flags32(baddr[0], IGB_RXCSUM, IGB_RXCSUM_TUOFL | IGB_RXCSUM_CRCOFL);
 
     // Merely kicks of the RX part by setting the RX enabled bit in RCTL
-    // Also enables reception of broadcast frames (BAM)
-    set_flags32(baddr[0], IGB_RCTL, IGB_RCTL_EN | IGB_RCTL_BAM);
+    // Also enables reception of broadcast frames (BAM) and strips the
+    // Ethernet CRC (SECRC): users expect the frame only, and a full-sized
+    // frame with CRC does not fit into a buffer sized for MTU + header.
+    set_flags32(baddr[0], IGB_RCTL,
+                IGB_RCTL_EN | IGB_RCTL_BAM | IGB_RCTL_SECRC);
 }
 
 void Igb_device::init_tx(void) {

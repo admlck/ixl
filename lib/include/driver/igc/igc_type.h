@@ -183,6 +183,7 @@ struct igc_tx_desc {
 #define IGC_RCTL_BAM             0x00008000 /* broadcast enable               */
 
 #define IGC_RCTL_VFE             0x00040000 /* VLAN Filter                    */
+#define IGC_RCTL_SECRC           0x04000000 /* Strip Ethernet CRC             */
 
 #define IGC_SRRCTL0              0x0C00C /* adapted from igc_regs.h line 94   */
 #define IGC_PSRTYPE              0x05480
